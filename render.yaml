@@ -1,0 +1,40 @@
+services:
+  # Backend API Service
+  - type: web
+    name: ghartak-backend
+    env: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: PORT
+        value: 10000
+      - key: FRONTEND_URL
+        value: https://ghartak-frontend.onrender.com
+    healthCheckPath: /api/health
+
+  # Frontend Static Site
+  - type: web
+    name: ghartak-frontend
+    env: static
+    rootDir: frontend/dist
+    buildCommand: cd frontend && npm run build
+    plan: free
+    envVars:
+      - key: VITE_API_URL
+        value: https://ghartak-backend.onrender.com/api
+
+databases:
+  - name: ghartak-db
+    databaseName: ghartak
+    user: ghartak_user
+
+# Auto-deploy configuration
+version: "1.0"
